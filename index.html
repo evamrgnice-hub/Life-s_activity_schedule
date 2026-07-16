@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏰ เว็บจัดสรรค์เวลาในชีวิต</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>⏰ จัดสรรเวลา</h1>
+                <p class="tagline">วางแผนชีวิต วันนี้</p>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-view="dashboard">
+                    <span class="nav-icon">📊</span> แดชบอร์ด
+                </button>
+                <button class="nav-btn" data-view="schedule">
+                    <span class="nav-icon">📅</span> ตารางเวลา
+                </button>
+                <button class="nav-btn" data-view="tasks">
+                    <span class="nav-icon">✅</span> งานที่ต้องทำ
+                </button>
+                <button class="nav-btn" data-view="categories">
+                    <span class="nav-icon">🏷️</span> หมวดหมู่
+                </button>
+                <button class="nav-btn" data-view="stats">
+                    <span class="nav-icon">📈</span> สถิติ
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="time-now" id="currentTime"></div>
+                <div class="date-now" id="currentDate"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section class="view active" id="view-dashboard">
+                <div class="view-header">
+                    <h2>📊 แดชบอร์ด</h2>
+                    <p class="view-subtitle">ภาพรวมการใช้เวลาของคุณวันนี้</p>
+                </div>
+
+                <div class="stats-cards">
+                    <div class="stat-card stat-blue">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="totalTasks">0</span>
+                            <span class="stat-label">งานทั้งหมด</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-green">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="completedTasks">0</span>
+                            <span class="stat-label">ทำเสร็จแล้ว</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-orange">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="pendingTasks">0</span>
+                            <span class="stat-label">รอดำเนินการ</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-purple">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-info">
+                            <span class="stat-number" id="todayEvents">0</span>
+                            <span class="stat-label">กิจกรรมวันนี้</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>🕐 กิจกรรมวันนี้</h3>
+                        <div class="today-schedule" id="todaySchedule">
+                            <p class="empty-state">ยังไม่มีกิจกรรมวันนี้</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>📈 สัดส่วนเวลา (ชั่วโมง)</h3>
+                        <div class="time-chart" id="timeChart">
+                            <p class="empty-state">เพิ่มกิจกรรมเพื่อดูสัดส่วน</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card full-width">
+                    <h3>💡 เคล็ดลับการจัดการเวลา</h3>
+                    <div class="tips-grid" id="tipsGrid"></div>
+                </div>
+            </section>
+
+            <!-- Schedule View -->
+            <section class="view" id="view-schedule">
+                <div class="view-header">
+                    <h2>📅 ตารางเวลา</h2>
+                    <p class="view-subtitle">จัดการตารางเวลารายวันของคุณ</p>
+                </div>
+
+                <div class="schedule-controls">
+                    <div class="day-selector">
+                        <button class="day-btn" data-offset="-6">◀</button>
+                        <button class="day-btn" data-offset="-5">◀</button>
+                        <button class="day-btn" data-offset="-4">◀</button>
+                        <button class="day-btn" data-offset="-3">◀</button>
+                        <button class="day-btn" data-offset="-2">◀</button>
+                        <button class="day-btn" data-offset="-1">◀</button>
+                        <span class="selected-day" id="selectedDayLabel">วันนี้</span>
+                        <button class="day-btn" data-offset="1">▶</button>
+                        <button class="day-btn" data-offset="2">▶</button>
+                        <button class="day-btn" data-offset="3">▶</button>
+                        <button class="day-btn" data-offset="4">▶</button>
+                        <button class="day-btn" data-offset="5">▶</button>
+                        <button class="day-btn" data-offset="6">▶</button>
+                    </div>
+                    <button class="btn btn-primary" id="addEventBtn">+ เพิ่มกิจกรรม</button>
+                </div>
+
+                <div class="schedule-timeline" id="scheduleTimeline">
+                    <!-- Time slots generated by JS -->
+                </div>
+            </section>
+
+            <!-- Tasks View -->
+            <section class="view" id="view-tasks">
+                <div class="view-header">
+                    <h2>✅ งานที่ต้องทำ</h2>
+                    <p class="view-subtitle">จัดการรายการสิ่งที่ต้องทำ</p>
+                </div>
+
+                <div class="task-controls">
+                    <div class="search-box">
+                        <input type="text" id="taskSearch" placeholder="🔍 ค้นหางาน...">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+                        <button class="filter-btn" data-filter="pending">รอดำเนินการ</button>
+                        <button class="filter-btn" data-filter="completed">เสร็จแล้ว</button>
+                    </div>
+                    <button class="btn btn-primary" id="addTaskBtn">+ เพิ่มงาน</button>
+                </div>
+
+                <div class="task-list" id="taskList">
+                    <p class="empty-state">ยังไม่มีงาน กดปุ่ม "เพิ่มงาน" เพื่อเริ่มต้น!</p>
+                </div>
+            </section>
+
+            <!-- Categories View -->
+            <section class="view" id="view-categories">
+                <div class="view-header">
+                    <h2>🏷️ หมวดหมู่</h2>
+                    <p class="view-subtitle">จัดกลุ่มกิจกรรมตามประเภท</p>
+                </div>
+
+                <div class="category-controls">
+                    <button class="btn btn-primary" id="addCategoryBtn">+ เพิ่มหมวดหมู่</button>
+                </div>
+
+                <div class="category-grid" id="categoryGrid">
+                    <!-- Categories generated by JS -->
+                </div>
+            </section>
+
+            <!-- Stats View -->
+            <section class="view" id="view-stats">
+                <div class="view-header">
+                    <h2>📈 สถิติ</h2>
+                    <p class="view-subtitle">วิเคราะห์การใช้เวลาของคุณ</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <h3>⏱️ เวลาเฉลี่ยต่อวัน</h3>
+                        <div class="avg-time" id="avgTimePerDay">0 ชั่วโมง</div>
+                    </div>
+                    <div class="stats-card">
+                        <h3>🏆 วันที่ทำงานมากที่สุด</h3>
+                        <div class="best-day" id="bestDay">-</div>
+                    </div>
+                    <div class="stats-card">
+                        <h3>📊 อัตราส่วนสำเร็จ</h3>
+                        <div class="completion-rate" id="completionRate">0%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="completionBar"></div>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <h3>🎯 หมวดหมู่ยอดนิยม</h3>
+                        <div class="top-category" id="topCategory">-</div>
+                    </div>
+                </div>
+
+                <div class="stats-card full-width">
+                    <h3>📅 สรุปรายสัปดาห์</h3>
+                    <div class="weekly-chart" id="weeklyChart">
+                        <!-- Weekly chart generated by JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">เพิ่มกิจกรรม</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic form content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
